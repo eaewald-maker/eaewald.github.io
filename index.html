@@ -366,6 +366,7 @@ body.laptop-active > #closing-dialogue { position:fixed; inset:0; margin:0; padd
 .laptop-heading span { color:#ffe39c; font-weight:600; }
 .unscanned-file { outline:1px solid #ffd16a; outline-offset:-2px; animation:evidence-pulse 1.6s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion:reduce) { .unscanned-file { animation:none; } }
+.explorer-item.photo-highlight { box-shadow:inset 0 0 0 2px #ffd16a; }
 @keyframes evidence-pulse { from { box-shadow:0 0 0 1px #ffd16a; } to { box-shadow:0 0 9px 2px #ffd16a; } }
 @media (prefers-reduced-motion:reduce) { .chat-meta .chat-evidence-button:not(:disabled) { animation:none; } }
 .chat-bubble p { margin:5px 0 0; line-height:1.35; }
@@ -2248,7 +2249,7 @@ function openDocumentSifter(id) {
     function renderScan() {
         const cleared = Math.floor(state.passes / 2);
         const complete = state.passes >= required;
-        if (complete) markFileScanned(id);
+        if (complete && !packet) markFileScanned(id);
         progress.value = state.passes;
         scanner.querySelector('.shake-counter').textContent = state.passes + ' / ' + required + ' shakes';
         scanner.dataset.complete = String(complete);
@@ -2271,7 +2272,7 @@ function openDocumentSifter(id) {
             feedback.textContent = note ?? 'Scan complete. Routine details recovered.';
             if (id === 'scannerCode' || id === 'chatCode') {
                 const code = note.split(': ').at(-1);
-                fileCode(id === 'scannerCode' ? 'Document annotation' : 'Private Correspondence unlock', code);
+                fileCode(id === 'scannerCode' ? 'steghide code' : 'Private Correspondence unlock', code);
             }
         } else {
             feedback.textContent = 'Grab the sheet and shake it briskly left and right. Two shakes loosen each detail.';
@@ -2483,7 +2484,7 @@ function pathOf(id){return id==='root'?'This PC / Desktop':pathOf(parentOf(id))+
 function iconOf(id){return isFolder(id)?'📁':({image:'🖼️',audio:'🎵',data:'📄'}[toolForFile(id)]||'📄');}
 function hideMenu(){menu.classList.add('hidden');}
 function contextMenu(e,items){e.preventDefault();e.stopPropagation();menu.replaceChildren();for(const [label,fn] of items){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{hideMenu();fn();};menu.append(b);}const r=desktop.getBoundingClientRect();menu.style.left=Math.max(0,Math.min((e.clientX-r.left)/sceneSiteScale,desktop.clientWidth-160))+'px';menu.style.top=Math.max(0,Math.min((e.clientY-r.top)/sceneSiteScale,desktop.clientHeight-130))+'px';menu.classList.remove('hidden');}
-function itemButton(id,cls){const b=document.createElement('button');b.type='button';b.className=cls;markUnscannedFile(b,id);const icon=document.createElement('span');icon.className='emoji';icon.textContent=iconOf(id);b.append(icon,document.createTextNode(fileSystem[id].name));return b;}
+function itemButton(id,cls){const b=document.createElement('button');b.type='button';b.className=cls;if(id==='photos'||id==='playgroundPhoto'||id==='aquariumPhoto')b.classList.add('photo-highlight');markUnscannedFile(b,id);const icon=document.createElement('span');icon.className='emoji';icon.textContent=iconOf(id);b.append(icon,document.createTextNode(fileSystem[id].name));return b;}
 function selectItem(b){b.parentElement.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}
 function drag(handle,target,bounds,onMove){handle.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.window-controls')||target.classList.contains('maximized'))return;const x=e.clientX,y=e.clientY,l=target.offsetLeft,t=target.offsetTop;let moved=false;const move=ev=>{if(!moved&&Math.hypot(ev.clientX-x,ev.clientY-y)<5)return;moved=true;const nx=Math.max(0,Math.min(Math.max(0,bounds.clientWidth-target.offsetWidth),l+(ev.clientX-x)/sceneSiteScale));const ny=Math.max(0,Math.min(Math.max(0,bounds.clientHeight-target.offsetHeight-(bounds===desktop?42:0)),t+(ev.clientY-y)/sceneSiteScale));target.style.left=nx+'px';target.style.top=ny+'px';if(onMove)onMove(nx,ny);};const stop=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',stop);document.removeEventListener('pointercancel',stop);};document.addEventListener('pointermove',move);document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop);});}
 function renderDesktop(){icons.replaceChildren();visibleChildren('root').forEach((id,i)=>{const b=itemButton(id,'desktop-icon');const cols=Math.max(1,Math.floor(icons.clientWidth/108));const pos=positions[id]||startingPositions[id]||{x:8+(i%cols)*108,y:8+Math.floor(i/cols)*100};b.style.left=pos.x+'px';b.style.top=pos.y+'px';b.onclick=()=>selectItem(b);b.ondblclick=()=>openItem(id);b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openItem(id);}};b.oncontextmenu=e=>{selectItem(b);contextMenu(e,fileMenuItems(id,()=>openItem(id)));};icons.append(b);drag(b,b,icons,(x,y)=>positions[id]={x,y});});}
@@ -2848,6 +2849,7 @@ function openChatApp() {
             const attachment = document.createElement('details');
             attachment.className = 'chat-attachment';
             bubble.append(attachment);
+            markUnscannedFile(attachment, message.file);
             appendFileText(attachment, 'summary', 'Preview ' + fileNames[message.file]);
             const preview = document.createElement('article');
             preview.className = 'file-page';
@@ -3222,7 +3224,7 @@ document.getElementById('test-reveal-codes')?.addEventListener('click', async ev
         const networkKey = chat.messages.map(message => message.text.match(/password is ([A-Z0-9-]+)\b/i)?.[1]).find(Boolean);
         if (!networkKey) throw Error('No network code found in the chat.');
         fileCode('Key Archive unlock', archiveKey);
-        fileCode('Document annotation', annotationCode);
+        fileCode('steghide code', annotationCode);
         fileCode('Private Correspondence unlock', chatKey);
         fileCode('Executive Network Share unlock', networkKey);
         button.hidden = true;
