@@ -361,6 +361,13 @@ body.laptop-active > #closing-dialogue { position:fixed; inset:0; margin:0; padd
 .chat-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:.75rem; }
 .chat-meta time { margin-left:auto; }
 .chat-meta .chat-evidence-button { width:auto; margin:0; padding:3px 6px; font-size:inherit; }
+.chat-meta .chat-evidence-button:not(:disabled) { background:#ffe39c; border-color:#ffe39c; color:#211a0e; animation:evidence-pulse 1.6s ease-in-out infinite alternate; }
+.laptop-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; }
+.laptop-heading span { color:#ffe39c; font-weight:600; }
+.unscanned-file { outline:1px solid #ffd16a; outline-offset:-2px; animation:evidence-pulse 1.6s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion:reduce) { .unscanned-file { animation:none; } }
+@keyframes evidence-pulse { from { box-shadow:0 0 0 1px #ffd16a; } to { box-shadow:0 0 9px 2px #ffd16a; } }
+@media (prefers-reduced-motion:reduce) { .chat-meta .chat-evidence-button:not(:disabled) { animation:none; } }
 .chat-bubble p { margin:5px 0 0; line-height:1.35; }
 .chat-attachment { margin-top:9px; border:1px solid #7297b3; padding:8px; border-radius:6px; }
 .chat-attachment summary { cursor:pointer; font-weight:700; font-size:.83rem; }
@@ -507,11 +514,17 @@ audio { width:min(100%, 480px); margin:8px 0; }
 .final-page .debrief-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; }
 .final-page .debrief-grid article { padding:20px; }
 #open-credits { width:auto; }
-.credits-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 200px), 1fr)); gap:14px; }
+.credits-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.credits-grid article:last-child { grid-column:1 / -1; }
 .credits-grid article { padding:12px; border:1px solid #385672; border-radius:6px; background:#142638; }
 .credits-grid img { display:block; width:100%; aspect-ratio:16 / 9; object-fit:contain; background:#1c3045; }
 .credits-grid h2 { margin:10px 0 4px; font-size:1em; }
 .credits-grid p { margin:0; }
+.credits-grid .model-credits { grid-column:1 / -1; border-color:#56788e; }
+.credits-grid .model-credits h2 { margin:0 0 8px; font-size:1.15rem; color:#d9f3ff; }
+.model-credits p { display:flex; flex-wrap:wrap; gap:8px; }
+.model-credits a { display:inline-block; padding:5px 9px; border:1px solid #56788e; border-radius:4px; background:#203c53; color:#b8edff; font-weight:600; }
+.model-credits a:hover, .model-credits a:focus-visible { background:#315874; color:#fff; }
 #scene2-site #game-workspace[hidden] { display:none; }
 #scene2-screen:has(.final-page:not([hidden])) { top:53.7%; transform-origin:center bottom; transform:perspective(1400px) rotateX(4deg); }
 #scene2-site .final-page { padding:24px; min-height:var(--scene-site-height, 0px); }
@@ -678,15 +691,15 @@ body.laptop-active > dialog { box-sizing:border-box; position:fixed; inset:auto;
             <h2>FORENSIC TOOLS</h2>
 
             <button data-dialogue-anchor="image" onclick="openTool('image')">
-                zsteg
+                Images - zsteg
             </button>
 
             <button data-dialogue-anchor="audio" onclick="openTool('audio')">
-                Audacity
+                Audio - Audacity
             </button>
 
             <button data-dialogue-anchor="data" onclick="openTool('data')">
-                steghide
+                Documents - steghide
             </button>
             <div class="nav-category" role="group" aria-labelledby="case-nav-heading">
                 <h2 id="case-nav-heading">Casework</h2>
@@ -708,7 +721,7 @@ body.laptop-active > dialog { box-sizing:border-box; position:fixed; inset:auto;
 
     <div id="laptop-desktop">
 
-        <h2>EMPLOYEE LAPTOP</h2>
+        <div class="laptop-heading"><h2>EMPLOYEE LAPTOP</h2><span>Remember to scan all files!</span></div>
 
         <p>Desktop - Michael A. Cawthon</p>
 
@@ -722,7 +735,7 @@ body.laptop-active > dialog { box-sizing:border-box; position:fixed; inset:auto;
                     <button type="button" id="launch-chat">Work Chat</button>
                 </div>
                 <div id="task-apps"></div><span id="desktop-clock"></span>
-                <button type="button" id="launch-device-history">Device History</button>
+                <button type="button" id="launch-device-history" class="unscanned-file" data-unscanned-file="networkShare">Device History</button>
                 <button type="button" id="desktop-settings-button" title="Desktop settings" aria-label="Desktop settings">⚙</button>
             </div>
         </div>
@@ -758,7 +771,7 @@ body.laptop-active > dialog { box-sizing:border-box; position:fixed; inset:auto;
 
     <div id="audio-tool" class="hidden">
             <h2>Audacity</h2>
-            <p>Open an audio file on the laptop or in Work Chat, then play it here to scan its frequencies.</p>
+            <p>Open an audio file on the laptop or in Work Chat, then load it here to scan its frequencies.</p>
 
         <div id="audio-drop-zone" class="file-drop-zone">
             <strong>Drop a viewed audio file here</strong>
@@ -890,8 +903,13 @@ body.laptop-active > dialog { box-sizing:border-box; position:fixed; inset:auto;
 
     <section id="credits-screen" class="final-page" aria-labelledby="credits-heading" hidden>
         <h1 id="credits-heading" tabindex="-1">Credits</h1>
-        <!-- Edit the credit headings and names here. Replace the PNGs in outputs/credits. -->
+        <!-- Edit the credit headings and names here. Replace the PNGs in assets/images/credits. -->
         <div class="credits-grid">
+            <article class="model-credits">
+                <h2>3D models used in Blender</h2>
+                <p><a href="https://sketchfab.com/3d-models/wood-table-011603161ec94d59a7aac0865663096b" target="_blank" rel="noopener noreferrer">Wood Table</a>
+                    <a href="https://sketchfab.com/3d-models/laptop-green-screen-d2f244fd0bd84f70a88c5403bbda4687#download" target="_blank" rel="noopener noreferrer">Laptop Green Screen</a></p>
+            </article>
             <article>
                 <img src="assets/images/credits/credit-1.png" alt="Dark behind-the-scenes render of the laptop scene">
                 <h2>Created by</h2>
@@ -934,7 +952,6 @@ body.laptop-active > dialog { box-sizing:border-box; position:fixed; inset:auto;
             <option value="pixelLandscape">Pixel Landscape</option>
         </select>
         <img id="wallpaper-preview" alt="Selected desktop wallpaper">
-        <button type="button" id="analyze-wallpaper">Open wallpaper in zsteg</button>
         <form method="dialog"><button type="submit">Close settings</button></form>
     </dialog>
 
@@ -1086,7 +1103,7 @@ function encodeArchiveVoice(samples, rate) {
     const smoothing = 1 - Math.exp(-2 * Math.PI * 1600 / rate);
     for (let i = 0; i < samples.length; i++) {
         speech += (samples[i] - speech) * smoothing;
-        mixed[i] = speech;
+        mixed[i] = speech * 0.25;
     }
     key.split("").forEach((character, position) => {
         spectralGlyphs[character].forEach((row, y) => {
@@ -1097,7 +1114,7 @@ function encodeArchiveVoice(samples, rate) {
                 const length = Math.round(0.15 * rate);
                 for (let n = 0; n < length; n++) {
                     const edge = Math.min(1, n / (0.009 * rate), (length - n) / (0.009 * rate));
-                    mixed[start + n] += 0.046 * edge * Math.sin(angularFrequency * n);
+                    mixed[start + n] += 0.075 * edge * Math.sin(angularFrequency * n);
                 }
             });
         });
@@ -1144,7 +1161,7 @@ function openSpectrograph(id) {
         return;
     }
     appendFileText(output, 'h3', fileNames[id]);
-    appendFileText(output, 'p', 'Play the recording to scan its high frequencies.');
+    appendFileText(output, 'p', 'The scanner reads high frequencies automatically.');
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.preload = 'metadata';
@@ -1174,8 +1191,7 @@ function openSpectrograph(id) {
     function draw() {
         frame = undefined;
         if (!canvas.isConnected || !buffer) return;
-        const visible = Math.min(canvas.width, audio.ended ? canvas.width : Math.ceil(audio.currentTime / buffer.duration * canvas.width));
-        const step = Math.min(visible, plotted + 24);
+        const step = Math.min(canvas.width, plotted + 24);
         const samples = buffer.getChannelData(0);
         const column = context.createImageData(1, canvas.height);
         for (; plotted < step; plotted++) {
@@ -1194,6 +1210,7 @@ function openSpectrograph(id) {
             context.putImageData(column, plotted, 0);
         }
         if (plotted === canvas.width) {
+            markFileScanned(id);
             const key = id === 'archiveVoice' ? recoverSpectralKey(samples, buffer.sampleRate) : '';
             if (key) {
                 fileCode('Key Archive unlock', key);
@@ -1201,14 +1218,13 @@ function openSpectrograph(id) {
             status.textContent = key
                 ? 'Scan complete. Code saved in Keys & Codes.'
                 : 'Scan complete. No hidden characters found.';
-        } else if (!audio.paused || plotted < visible) schedule();
+        } else schedule();
     }
 
     function schedule() {
         if (frame === undefined) frame = requestAnimationFrame(draw);
     }
 
-    for (const event of ['play', 'timeupdate', 'seeked', 'ended']) audio.addEventListener(event, schedule);
     (async () => {
         let decoder;
         try {
@@ -1218,11 +1234,12 @@ function openSpectrograph(id) {
                 audio.src = encoded.url;
             } else {
                 decoder = new AudioContext();
-                const bytes = Uint8Array.from(atob(source.split(',')[1]), char => char.charCodeAt(0));
-                buffer = await decoder.decodeAudioData(bytes.buffer);
+                const response = await fetch(await scannerSource(source));
+                if (!response.ok) throw Error('Audio could not be loaded.');
+                buffer = await decoder.decodeAudioData(await response.arrayBuffer());
             }
             if (!canvas.isConnected) return;
-            status.textContent = 'Ready to scan. Use the player to start the recording.';
+            status.textContent = 'Scanning high frequencies…';
             schedule();
         } catch {
             if (canvas.isConnected) status.textContent = 'Audio could not be decoded in this browser.';
@@ -1255,6 +1272,12 @@ function openKeyArchive() {
         addKeyPrompt(mount, 'Archive key', 'Run the Work Chat voice note through the Audacity and read the characters.',
             readHiddenPacket(archiveContents), plaintext => {
                 const file = JSON.parse(plaintext);
+                for (const id of ['scannerCode', 'chatCode', 'legacyKey']) {
+                    const document = file[id];
+                    if (!document) continue;
+                    document.sifterNote = document.paragraphs.join(' ');
+                    document.paragraphs = ['!&*(#&(@*#&(@&$#'];
+                }
                 Object.assign(documents, file);
                 archiveUnlocked = true;
                 if (dialog.open) {
@@ -1303,7 +1326,7 @@ function configureCorporateFolders() {
     Object.assign(documents, corporateDocuments);
     Object.assign(fileSystem, {
         environment:{name:'Environmental Affairs',children:['airBrief']},
-        networkShare:{name:'Executive Network Share',children:['compliance','photos','environment','boardMinutes','counselNotes']}
+        networkShare:{name:'Executive Network Share',children:['compliance','photos','boardMinutes','counselNotes']}
     });
     fileSystem.root.children.push('staffDirectory','networkShare');
     registerIncidentFiles('environment', environmentalIncidents);
@@ -1490,6 +1513,8 @@ async function randomizePuzzleKeys() {
         decryptClue(readHiddenPacket(cluePackets.usbChat), codeAtEnd(conversation[0]))
     ]);
     const chat = JSON.parse(chatText);
+    const thankYouMessage = chat.messages.find(message => message.text === 'I sent you the Steghide thank-you note. I hid a message in it.');
+    if (thankYouMessage) thankYouMessage.text = 'I hid our meeting location in it';
     const passwordPattern = /(password is )([A-Z0-9-]+)\b/i;
     const passwordMessage = chat.messages.find(message => passwordPattern.test(message.text));
     const oldNetworkKey = passwordMessage.text.match(passwordPattern)[2];
@@ -1585,8 +1610,28 @@ const toolFileDragType = 'application/x-viewed-laptop-file';
 const hiddenToolFiles = {
     image: new Set(['pixelLandscape','playgroundPhoto','aquariumPhoto']),
     audio: new Set(['archiveVoice']),
-    data: new Set(['meetingDraft'])
+    data: new Set(['meetingDraft', 'scannerCode', 'chatCode', 'legacyKey'])
 };
+
+const scannedFiles = new Set();
+
+function markUnscannedFile(button, id) {
+    if (id === 'legacyKey' || scannedFiles.has(id) || !Object.values(hiddenToolFiles).some(files => files.has(id))) return;
+    button.classList.add('unscanned-file');
+    button.dataset.unscannedFile = id;
+    button.title = 'Scan pending';
+}
+
+function markFileScanned(id) {
+    if (scannedFiles.has(id)) return;
+    scannedFiles.add(id);
+    for (const button of document.querySelectorAll('[data-unscanned-file]')) {
+        if (button.dataset.unscannedFile !== id) continue;
+        button.classList.remove('unscanned-file');
+        delete button.dataset.unscannedFile;
+        button.removeAttribute('title');
+    }
+}
 
 function renderToolFileTray(tool) {
     const tray = document.getElementById(tool + '-viewed-files');
@@ -1597,6 +1642,7 @@ function renderToolFileTray(tool) {
         const button = appendFileText(tray, 'button', fileNames[id]);
         button.type = 'button';
         button.draggable = true;
+        markUnscannedFile(button, id);
         button.setAttribute('aria-pressed', String(selectedToolFiles[tool] === id));
         button.addEventListener('dragstart', event => {
             event.dataTransfer.setData(toolFileDragType, id);
@@ -1752,6 +1798,7 @@ const documentFindings = {
             if (revealedEvidence.has(key) || evidenceQueue.has(key)) return;
             const slot = caseSlots.find(item => item.source === id && evidenceKinds[id] === kind);
             if (!slot) return;
+            if (kind === 'signal' || kind === 'revision' || id === 'networkShare') markFileScanned(id);
             const record = {key, id, kind, source, message, filename: id === 'itTicket' ? message : slot.title};
             if (immediate) { storeEvidence(record); return; }
             evidenceQueue.set(key, record);
@@ -1831,14 +1878,35 @@ const documentFindings = {
             return Uint8Array.from({length}, (_, i) => readByte(i + 8));
         }
 
-        async function inspectImage(id) {
+        let localScannerAssetsPromise;
+        async function scannerSource(path) {
+            if (location.protocol !== 'file:') return path;
+            localScannerAssetsPromise ??= new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'assets/local-scanner-assets.js';
+                script.onload = () => resolve(window.localScannerAssets);
+                script.onerror = () => reject(new Error('Local scanner assets could not be loaded.'));
+                document.head.append(script);
+            }).catch(error => {
+                localScannerAssetsPromise = undefined;
+                throw error;
+            });
+            const assets = await localScannerAssetsPromise;
+            return assets[path] ?? path;
+        }
+
+        async function inspectImage(id, source = imageAssets[id]) {
             const token = ++imageRequest;
             const out = document.getElementById('image-output');
             const isCurrent = () => token === imageRequest && selectedToolFiles.image === id;
+            if (!source) {
+                out.textContent = 'This file has no image available to scan.';
+                return;
+            }
             out.textContent = 'Loading image…';
             const img = new Image();
-            img.src = imageAssets[id];
             try {
+                img.src = await scannerSource(source);
                 await img.decode();
             } catch {
                 if (isCurrent()) out.textContent = 'Image could not be decoded.';
@@ -1859,7 +1927,13 @@ const documentFindings = {
             canvas.height = height;
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             ctx.drawImage(img, 0, 0);
-            const original = ctx.getImageData(0, 0, width, height);
+            let original;
+            try {
+                original = ctx.getImageData(0, 0, width, height);
+            } catch (error) {
+                out.textContent = 'The scanner could not read this image. Check that the assets folder is beside the game.';
+                return;
+            }
             const signal = findImageSignal(original);
             const size = imageAssetSizes[id];
             out.querySelector('#image-meta').textContent =
@@ -1941,7 +2015,8 @@ const documentFindings = {
                     fileEvidence(id, 'signal', channel + ' • Position ' + (signal.bit + 1), signal.message);
                     if (id === 'pixelLandscape') {
                         archiveDiscovered = true;
-                        status.textContent = 'Signal recovered. Return to the laptop.';
+                        revealArchiveOnDesktop();
+                        status.textContent = 'Key Archive revealed. Return to the laptop to open it.';
                     }
                     return;
                 }
@@ -2173,6 +2248,7 @@ function openDocumentSifter(id) {
     function renderScan() {
         const cleared = Math.floor(state.passes / 2);
         const complete = state.passes >= required;
+        if (complete) markFileScanned(id);
         progress.value = state.passes;
         scanner.querySelector('.shake-counter').textContent = state.passes + ' / ' + required + ' shakes';
         scanner.dataset.complete = String(complete);
@@ -2193,6 +2269,10 @@ function openDocumentSifter(id) {
             }
         } else if (complete) {
             feedback.textContent = note ?? 'Scan complete. Routine details recovered.';
+            if (id === 'scannerCode' || id === 'chatCode') {
+                const code = note.split(': ').at(-1);
+                fileCode(id === 'scannerCode' ? 'Document annotation' : 'Private Correspondence unlock', code);
+            }
         } else {
             feedback.textContent = 'Grab the sheet and shake it briskly left and right. Two shakes loosen each detail.';
         }
@@ -2323,10 +2403,6 @@ function openDocumentSifter(id) {
 
 function openFile(id) {
     if (!requireExecutiveAccess(id) || !discoverFile(id)) return;
-    if (id === 'scannerCode' || id === 'chatCode') {
-        const code = documents[id]?.paragraphs[0]?.split(': ').at(-1);
-        fileCode(id === 'scannerCode' ? 'Document annotation' : 'Private Correspondence unlock', code);
-    }
     const key = 'file:' + id;
     const existing = windows.has(key);
     const win = createWindow(key, fileNames[id]);
@@ -2368,7 +2444,7 @@ function openFile(id) {
 // Virtual file system
 const fileSystem = {
     root:{name:'Desktop',children:['meetingDraft','meeting']},
-    compliance:{name:'Compliance',children:['waterLab','disposal','coverup']},
+    compliance:{name:'Compliance',children:['waterLab','disposal']},
     photos:{name:'Photos',children:['playgroundPhoto','aquariumPhoto']},
     keyArchive:{name:'Key Archive',children:['scannerCode','chatCode','legacyKey']}
 };
@@ -2407,7 +2483,7 @@ function pathOf(id){return id==='root'?'This PC / Desktop':pathOf(parentOf(id))+
 function iconOf(id){return isFolder(id)?'📁':({image:'🖼️',audio:'🎵',data:'📄'}[toolForFile(id)]||'📄');}
 function hideMenu(){menu.classList.add('hidden');}
 function contextMenu(e,items){e.preventDefault();e.stopPropagation();menu.replaceChildren();for(const [label,fn] of items){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{hideMenu();fn();};menu.append(b);}const r=desktop.getBoundingClientRect();menu.style.left=Math.max(0,Math.min((e.clientX-r.left)/sceneSiteScale,desktop.clientWidth-160))+'px';menu.style.top=Math.max(0,Math.min((e.clientY-r.top)/sceneSiteScale,desktop.clientHeight-130))+'px';menu.classList.remove('hidden');}
-function itemButton(id,cls){const b=document.createElement('button');b.type='button';b.className=cls;const icon=document.createElement('span');icon.className='emoji';icon.textContent=iconOf(id);b.append(icon,document.createTextNode(fileSystem[id].name));return b;}
+function itemButton(id,cls){const b=document.createElement('button');b.type='button';b.className=cls;markUnscannedFile(b,id);const icon=document.createElement('span');icon.className='emoji';icon.textContent=iconOf(id);b.append(icon,document.createTextNode(fileSystem[id].name));return b;}
 function selectItem(b){b.parentElement.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}
 function drag(handle,target,bounds,onMove){handle.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.window-controls')||target.classList.contains('maximized'))return;const x=e.clientX,y=e.clientY,l=target.offsetLeft,t=target.offsetTop;let moved=false;const move=ev=>{if(!moved&&Math.hypot(ev.clientX-x,ev.clientY-y)<5)return;moved=true;const nx=Math.max(0,Math.min(Math.max(0,bounds.clientWidth-target.offsetWidth),l+(ev.clientX-x)/sceneSiteScale));const ny=Math.max(0,Math.min(Math.max(0,bounds.clientHeight-target.offsetHeight-(bounds===desktop?42:0)),t+(ev.clientY-y)/sceneSiteScale));target.style.left=nx+'px';target.style.top=ny+'px';if(onMove)onMove(nx,ny);};const stop=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',stop);document.removeEventListener('pointercancel',stop);};document.addEventListener('pointermove',move);document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop);});}
 function renderDesktop(){icons.replaceChildren();visibleChildren('root').forEach((id,i)=>{const b=itemButton(id,'desktop-icon');const cols=Math.max(1,Math.floor(icons.clientWidth/108));const pos=positions[id]||startingPositions[id]||{x:8+(i%cols)*108,y:8+Math.floor(i/cols)*100};b.style.left=pos.x+'px';b.style.top=pos.y+'px';b.onclick=()=>selectItem(b);b.ondblclick=()=>openItem(id);b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openItem(id);}};b.oncontextmenu=e=>{selectItem(b);contextMenu(e,fileMenuItems(id,()=>openItem(id)));};icons.append(b);drag(b,b,icons,(x,y)=>positions[id]={x,y});});}
@@ -2567,18 +2643,10 @@ function applyWallpaper() {
     const source = imageAssets[wallpaperChoice.value];
     desktop.style.setProperty('--wallpaper', 'url("' + source + '")');
     document.getElementById('wallpaper-preview').src = source;
-    document.getElementById('analyze-wallpaper').disabled = !hiddenToolFiles.image.has(wallpaperChoice.value);
 }
 applyWallpaper();
 wallpaperChoice.addEventListener('change', applyWallpaper);
 document.getElementById('desktop-settings-button').addEventListener('click', () => desktopSettings.showModal());
-document.getElementById('analyze-wallpaper').addEventListener('click', () => {
-    const id = wallpaperChoice.value;
-    discoverFile(id);
-    desktopSettings.close();
-    openTool('image');
-    loadToolFile('image', id);
-});
 const chatArchive = { id: 'encrypted', name: 'Private Correspondence',
     initials: 'LK', type: 'Encrypted conversation', encrypted: true };
 const additionalThreads = [
@@ -2597,11 +2665,6 @@ const additionalThreads = [
     ] }
 ];
 const usbThreads = [
-    { id: 'priya', name: 'Reagan Weiland', initials: 'RW', type: 'Direct message', messages: [
-        { time: '16:08', from: 'Reagan', text: 'Someone changed the playground closure notice again.' },
-        { time: '16:11', from: 'Michael', text: 'The version Compliance approved says resurfacing.' },
-        { time: '16:13', from: 'Reagan', text: 'I saw people coming out of the lab with gloves and sample bottles.' }
-    ] },
     { id: 'elena', name: 'Fume Sniffer', initials: 'FS', type: 'Direct message', messages: [
         { time: '20:27', from: 'Fume', text: 'The toxic fumes have settled over the parking lot again. The pollution monitor just flashed a skull.' },
         { time: '20:30', from: 'Michael', text: 'What did we tell the neighbors?' },
@@ -2611,8 +2674,8 @@ const usbThreads = [
         { time:'17:40', from:'Homunculus', text:'Status on the butterflies with chainsaw hands?' },
         { time:'17:41', from:'Cole', text:'The press conference went well. POTUS is considering buying our entire stock for deployment against protesters.' },
         { time:'17:43', from:'Homunculus Jimmy', text:'The turtle trials are going splendidly. The blast radius was so big it knocked the moon out of our slideshow.' },
-        { time:'17:44', from:'Michael', text:'Could we pivot to something more achievable, like replacing every doorbell with a disappointed sigh?' },
-        { time:'17:46', from:'Homunculus', text:'Legal says yes, as long as we label the sigh “optional.”' },
+        { time:'17:44', from:'Michael', text:'What if we buy every playground and charge kids a subscription to use the swings?' },
+        { time:'17:46', from:'Homunculus', text:'Legal loves it. The basic tier lets them watch. We charge extra to push.' },
         { time:'17:48', from:'Fume', text:'Approved. Put it on the agenda after our plan to copyright the moon.' }
     ] }
 ];
@@ -2743,6 +2806,7 @@ function openChatApp() {
         if (message.voice) {
             const attachment = document.createElement('details');
             attachment.className = 'chat-attachment';
+            markUnscannedFile(attachment, 'archiveVoice');
             bubble.append(attachment);
             appendFileText(attachment, 'summary', 'Voice note · Microphone sample');
             const player = document.createElement('audio');
@@ -2769,6 +2833,7 @@ function openChatApp() {
         if (message.image) {
             const attachment = appendFileText(bubble, 'details', '');
             attachment.className = 'chat-attachment';
+            markUnscannedFile(attachment, message.image);
             appendFileText(attachment, 'summary', fileNames[message.image]);
             const image = document.createElement('img');
             image.src = imageAssets[message.image];
@@ -2836,7 +2901,7 @@ document.getElementById('test-reveal-case')?.addEventListener('click', async eve
         const photoIds = ['playgroundPhoto', 'aquariumPhoto', 'pixelLandscape'];
         const photoEvidence = await Promise.all(photoIds.map(async id => {
             const image = new Image();
-            image.src = imageAssets[id];
+            image.src = await scannerSource(imageAssets[id]);
             await image.decode();
             const canvas = document.createElement('canvas');
             canvas.width = image.naturalWidth;
@@ -2951,7 +3016,14 @@ function drawClosingCutaway() {
         cutawayCanvas.height = height;
     }
     cutawayContext.drawImage(cutawayVideo, 0, 0, width, height);
-    const frame = cutawayContext.getImageData(0, 0, width, height);
+    let frame;
+    try {
+        frame = cutawayContext.getImageData(0, 0, width, height);
+    } catch (error) {
+        cutawayCanvas.hidden = true;
+        console.error('The cutaway video could not be composited.', error);
+        return;
+    }
     for (let i = 0; i < frame.data.length; i += 4) {
         const green = frame.data[i + 1];
         const excess = green - Math.max(frame.data[i], frame.data[i + 2]);
@@ -2984,8 +3056,11 @@ function renderClosingLine() {
     if (!closingCutaway.hidden) {
         closingNext.setAttribute('aria-disabled', 'true');
         closingAction.textContent = 'Playing clip…';
-        cutawayVideo.src = 'assets/video/closing-starbucks.mp4';
-        void cutawayVideo.play().then(scheduleClosingFrame, finishClosingCutaway);
+        cutawayCanvas.hidden = false;
+        void scannerSource('assets/video/closing-starbucks.mp4').then(source => {
+            cutawayVideo.src = source;
+            return cutawayVideo.play();
+        }).then(scheduleClosingFrame, finishClosingCutaway);
     } else {
         cutawayVideo.pause();
         finishClosingCutaway();
@@ -3025,7 +3100,8 @@ function openToolsDebrief(preview = false) {
     laptopScreen.parentElement.classList.remove('gameplay');
     laptopScreen.parentElement.classList.add('ending');
     document.getElementById('game-workspace').hidden = true;
-    document.getElementById('debrief-tool').hidden = false;
+    const debrief = document.getElementById('debrief-tool');
+    debrief.hidden = false;
     fitLaptopScreen();
     laptopScreen.scrollTop = 0;
     heading.focus();
